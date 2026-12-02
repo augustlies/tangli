@@ -691,6 +691,40 @@
                     android:textColor="?attr/gMute"
                     android:textSize="11sp" />
             </LinearLayout>
+
+            <View style="@style/G.Hair" />
+
+            <LinearLayout
+                android:id="@+id/btn_import_excel_timetable"
+                style="@style/G.Row">
+
+                <TextView
+                    style="@style/G.RowIndex"
+                    android:text="04" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/G.RowTitle"
+                        android:text="从 Excel 导入课表" />
+
+                    <TextView
+                        style="@style/G.RowSub"
+                        android:text="支持课程明细表和星期×节次网格 .xlsx" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="XLSX"
+                    android:textColor="?attr/gMute"
+                    android:textSize="11sp" />
+            </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

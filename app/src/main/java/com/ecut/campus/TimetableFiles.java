@@ -9,6 +9,7 @@ import android.widget.Toast;
 import com.ecut.campus.data.IcsExporter;
 import com.ecut.campus.data.Timetable;
 import com.ecut.campus.data.TimetableStore;
+import com.ecut.campus.data.ExcelTimetableImporter;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -24,6 +25,7 @@ final class TimetableFiles {
     private TimetableFiles() {}
 
     static final int REQ_IMPORT_JSON = 2001;
+    static final int REQ_IMPORT_EXCEL = 2002;
 
     static void exportJson(Activity a) {
         Timetable t = TimetableStore.load(a);
@@ -58,6 +60,55 @@ final class TimetableFiles {
             a.startActivityForResult(intent, REQ_IMPORT_JSON);
         } catch (Exception e) {
             Toast.makeText(a, "无法打开文件选择器", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    static void pickExcelImport(Activity a) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        try {
+            a.startActivityForResult(intent, REQ_IMPORT_EXCEL);
+        } catch (Exception e) {
+            Toast.makeText(a, "无法打开文件选择器", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Import one XLSX workbook and ask before merging its detected courses into the active semester. */
+    static boolean importExcelFrom(Activity a, Uri uri) {
+        if (uri == null) return false;
+        try (InputStream is = a.getContentResolver().openInputStream(uri)) {
+            Timetable local = TimetableStore.load(a);
+            ExcelTimetableImporter.Result result = ExcelTimetableImporter.readXlsx(is, local.semester);
+            StringBuilder message = new StringBuilder("识别到 ")
+                    .append(result.timetable.courses.size()).append(" 门课程，")
+                    .append(result.rowsRead).append(" 行课程记录。\n")
+                    .append("将合并到当前学期的本地课表；重复导入同一 Excel 课程会更新，自定义课程保留。");
+            for (String warning : result.warnings) message.append("\n\n").append(warning);
+            new androidx.appcompat.app.AlertDialog.Builder(a)
+                    .setTitle("确认导入 Excel 课表")
+                    .setMessage(message.toString())
+                    .setNegativeButton("取消", null)
+                    .setPositiveButton("导入", (dialog, which) -> {
+                        try {
+                            Timetable merged = TimetableStore.mergeImport(TimetableStore.load(a), result.timetable);
+                            if (!TimetableStore.save(a, merged)) throw new java.io.IOException("课表保存失败，请重试");
+                            ClassWidget.updateAll(a.getApplicationContext());
+                            Toast.makeText(a, "已导入 " + result.timetable.courses.size() + " 门课程", Toast.LENGTH_SHORT).show();
+                            if (a instanceof MainActivity) {
+                                ((MainActivity) a).refreshTimetableTab();
+                                ((MainActivity) a).refreshSettingsTab();
+                            }
+                        } catch (Exception e) {
+                            DiagLog.error(a, "import", "Excel 课表导入失败", e);
+                            DiagLog.failDialog(a, "Excel 课表没导进来", "原因：" + e.getMessage());
+                        }
+                    }).show();
+            return true;
+        } catch (Exception e) {
+            DiagLog.error(a, "import", "Excel 课表文件解析失败", e);
+            DiagLog.failDialog(a, "Excel 课表没导进来", "原因：" + e.getMessage());
+            return false;
         }
     }
 

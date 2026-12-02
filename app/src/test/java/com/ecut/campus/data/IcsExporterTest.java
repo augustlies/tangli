@@ -17,6 +17,7 @@ public class IcsExporterTest {
         t.semester.startDate = "2026-09-07"; // 周一
         t.semester.totalWeeks = 20;
         Timetable.Course c = new Timetable.Course();
+        c.key = "course-101";
         c.name = "矿床学";
         c.teacher = "教师A";
         Timetable.Session s = new Timetable.Session();
@@ -47,6 +48,42 @@ public class IcsExporterTest {
         assertTrue(ics.contains("SUMMARY:矿床学"));
         assertTrue(ics.contains("LOCATION:4-620"));
         assertTrue(ics.contains("DESCRIPTION:教师A"));
+    }
+
+
+    @Test
+    public void eventUidsAreStableAndDistinctByCourseAndWeek() {
+        String first = IcsExporter.export(timetableWithOneCourse(),
+                ScheduleSettings.createDefault(), "测试学期");
+        String second = IcsExporter.export(timetableWithOneCourse(),
+                ScheduleSettings.createDefault(), "测试学期");
+        assertTrue(uidLines(first).equals(uidLines(second)));
+        assertTrue(uidLines(first).size() == 16);
+
+        Timetable t = timetableWithOneCourse();
+        Timetable.Course other = new Timetable.Course();
+        other.key = "course-102";
+        other.name = "矿床学"; // 同名课程仍需不同 UID
+        Timetable.Session session = t.courses.get(0).sessions.get(0).copy();
+        session.weeks.clear();
+        session.weeks.add(1);
+        other.sessions.add(session);
+        t.courses.get(0).sessions.get(0).weeks.clear();
+        t.courses.get(0).sessions.get(0).weeks.add(1);
+        t.courses.add(other);
+
+        java.util.List<String> ids = uidLines(IcsExporter.export(t,
+                ScheduleSettings.createDefault(), "测试学期"));
+        assertTrue(ids.size() == 2);
+        assertTrue(!ids.get(0).equals(ids.get(1)));
+    }
+
+    private static java.util.List<String> uidLines(String ics) {
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        for (String line : ics.split("\\r?\\n")) {
+            if (line.startsWith("UID:")) ids.add(line);
+        }
+        return ids;
     }
 
     @Test

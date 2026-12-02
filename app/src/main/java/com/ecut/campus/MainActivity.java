@@ -733,6 +733,8 @@ public class MainActivity extends AppCompatActivity implements AppActions.Host {
                 refreshTimetableTab();
                 refreshSettingsTab();
             }
+        } else if (requestCode == TimetableFiles.REQ_IMPORT_EXCEL && resultCode == Activity.RESULT_OK && data != null) {
+            TimetableFiles.importExcelFrom(this, data.getData());
         } else if (requestCode == WidgetBg.REQ_PICK && resultCode == Activity.RESULT_OK && data != null) {
             android.net.Uri picked = data.getData();
             if (settings != null) settings.onWidgetImagePicked(picked);

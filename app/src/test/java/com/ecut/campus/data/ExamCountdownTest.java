@@ -6,13 +6,15 @@ import static org.junit.Assert.*;
 
 public class ExamCountdownTest {
     @Test public void recognizesExamNamesButNotGenericExamType() {
-        for (String s : Arrays.asList("期中考试", "随堂测验", "实验检测", "CET-4", "大学英语四六级", "全国计算机等级考试",
+        for (String s : Arrays.asList("期中考试", "随堂测验", "随堂检测", "单元检测", "阶段检测", "期中检测", "期末检测", "CET-4", "大学英语四六级", "全国计算机等级考试",
                 "计算机二级", "NCRE" , "NCRE二级考试", "四级", "六级", "英语四级", "英语六级", "CET-6", "大学英语四级考试", "考研英语", "研究生入学考试", "国考", "国家公务员考试", "普通话水平测试"))
             assertTrue(s, ExamCountdown.isExam(s));
         assertFalse(ExamCountdown.isExam("考试"));
         assertFalse(ExamCountdown.isExam("高等数学"));
         assertFalse(ExamCountdown.isExam("faceted learning"));
         assertFalse(ExamCountdown.isExam("NCRE备考课程"));
+        for (String s : Arrays.asList("无损检测技术", "建筑材料检测", "辐射检测与防护", "大学英语（二级）", "大学英语三级", "英语二级"))
+            assertFalse(s, ExamCountdown.isExam(s));
     }
     @Test public void findsUpcomingSessionByWeekAndDayAndHonorsSemesterEnd() {
         Timetable t = new Timetable(); t.semester.startDate = "2026-08-31"; t.semester.totalWeeks = 3;

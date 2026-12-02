@@ -1,13 +1,39 @@
 package com.ecut.campus;
 
+import android.app.Activity;
 import android.app.Application;
+
+import java.lang.ref.WeakReference;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
 public class App extends Application {
+    private static volatile WeakReference<Activity> resumedActivity = new WeakReference<>(null);
+
+    public static Activity resumedActivity() {
+        Activity activity = resumedActivity.get();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return null;
+        return activity;
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
+        registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
+            @Override public void onActivityResumed(Activity activity) {
+                resumedActivity = new WeakReference<>(activity);
+            }
+            @Override public void onActivityPaused(Activity activity) {
+                if (resumedActivity.get() == activity) resumedActivity = new WeakReference<>(null);
+            }
+            @Override public void onActivityDestroyed(Activity activity) {
+                if (resumedActivity.get() == activity) resumedActivity = new WeakReference<>(null);
+            }
+            @Override public void onActivityCreated(Activity activity, android.os.Bundle state) {}
+            @Override public void onActivityStarted(Activity activity) {}
+            @Override public void onActivityStopped(Activity activity) {}
+            @Override public void onActivitySaveInstanceState(Activity activity, android.os.Bundle state) {}
+        });
         DiagLog.installCrashHandler(this);
         applyNightMode(Prefs.nightMode(this));
         G.init(this);

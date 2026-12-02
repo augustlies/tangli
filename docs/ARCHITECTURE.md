@@ -168,6 +168,7 @@ CampusSyncClient 用共享 Cookie 的隐藏 WebView 打开办事大厅
 ## 不做的事
 
 - 不做账号密码存储。登录态完全依赖 WebView 的 Cookie，App 不接触凭据。
-- 不做后台自动同步。只在用户主动点击同步时联网；登录一次后，后续同步无页面跳转。
+- 成绩通知开启时，WorkManager 每约 6 小时尝试同步；使用已登录 WebView Cookie，不保存账号密码。Worker 只在真实前台 Activity 的 Window 可用时创建并挂载 1×1、alpha=0、VISIBLE 的 WebView；Activity 离开前台、失败或超时会取消并返回重试。无前台 Activity 时任务重试，不启动悬浮窗或后台 Activity。课表仍由用户主动同步。
+- 因此查成绩依赖用户打开 App 后 WorkManager 获得运行机会，尚不保证 App 长期关闭时完成同步；需要真机验证前台挂载、Activity 切换和后台限制。未开启成绩通知时不安排任务。
 - 不做多账号。
 - 不引入 `tun2socks` 或全流量 VPN。只接管 DNS，业务流量直连。

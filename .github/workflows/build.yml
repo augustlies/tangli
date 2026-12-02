@@ -33,6 +33,12 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --no-daemon
 
+      - name: Build unsigned release APK
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Run release lint
+        run: ./gradlew lintRelease --no-daemon
+
       - name: Decode release keystore
         if: env.HAS_SIGNING == 'true'
         env:

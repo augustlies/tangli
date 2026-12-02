@@ -3,11 +3,13 @@ package com.ecut.campus.data;
 import com.ecut.campus.ScheduleSettings;
 import com.ecut.campus.WeekMath;
 
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * 课表 → ICS（RFC 5545）文本。全部展开为具体日期的 VEVENT，
@@ -35,7 +37,6 @@ public final class IcsExporter {
         SimpleDateFormat stampFmt = new SimpleDateFormat("yyyyMMdd'T'HHmmss'Z'", Locale.US);
         stampFmt.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
         String stamp = stampFmt.format(new Date());
-        int uidSeed = 0;
 
         Calendar startCal = WeekMath.parseDate(start);
         if (startCal == null) return null;
@@ -47,22 +48,22 @@ public final class IcsExporter {
                 for (Timetable.Session s : c.sessions) {
                     if (s.dayOfWeek < 1 || s.dayOfWeek > 7 || !s.isActive(week)) continue;
                     if (ov.cancelled.containsKey(s)) continue;
-                    uidSeed = appendEvent(sb, t, startCal, ymdFmt, sched, stamp, week, c, s, uidSeed);
+                    appendEvent(sb, t, startCal, ymdFmt, sched, stamp, week, c, s);
                 }
             }
             for (WeekOverlay.Extra ex : ov.extras) {
                 if (ex.session.dayOfWeek < 1 || ex.session.dayOfWeek > 7) continue;
-                uidSeed = appendEvent(sb, t, startCal, ymdFmt, sched, stamp, week,
-                        ex.course, ex.session, uidSeed);
+                appendEvent(sb, t, startCal, ymdFmt, sched, stamp, week,
+                        ex.course, ex.session);
             }
         }
         sb.append("END:VCALENDAR\r\n");
         return sb.toString();
     }
 
-    private static int appendEvent(StringBuilder sb, Timetable t, Calendar startCal,
+    private static void appendEvent(StringBuilder sb, Timetable t, Calendar startCal,
                                    SimpleDateFormat ymdFmt, ScheduleSettings sched, String stamp,
-                                   int week, Timetable.Course c, Timetable.Session s, int uidSeed) {
+                                   int week, Timetable.Course c, Timetable.Session s) {
         Calendar day = (Calendar) startCal.clone();
         day.add(Calendar.DAY_OF_YEAR, (week - 1) * 7 + (s.dayOfWeek - 1));
         String ymd = ymdFmt.format(day.getTime());
@@ -78,8 +79,8 @@ public final class IcsExporter {
         String dtEnd = ymd.replace("-", "") + "T" + hm(endMinutes) + "00";
 
         sb.append("BEGIN:VEVENT\r\n");
-        sb.append("UID:tangli-").append(System.identityHashCode(t))
-                .append('-').append(uidSeed++).append("@ecut.campus\r\n");
+        sb.append("UID:").append(stableUid(t.semester, c, s, week))
+                .append("@ecut.campus\r\n");
         sb.append("DTSTAMP:").append(stamp).append("\r\n");
         sb.append("DTSTART;TZID=Asia/Shanghai:").append(dtStart).append("\r\n");
         sb.append("DTEND;TZID=Asia/Shanghai:").append(dtEnd).append("\r\n");
@@ -91,7 +92,19 @@ public final class IcsExporter {
             sb.append("DESCRIPTION:").append(escape(teacher)).append("\r\n");
         }
         sb.append("END:VEVENT\r\n");
-        return uidSeed;
+    }
+
+    /** Stable per-event identity so repeated exports update the same calendar entry. */
+    private static String stableUid(Timetable.Semester semester, Timetable.Course course,
+                                    Timetable.Session session, int week) {
+        String semesterId = semester.id == null || semester.id.trim().isEmpty()
+                ? semester.startDate : semester.id.trim();
+        String courseId = course.key == null || course.key.trim().isEmpty()
+                ? course.name : course.key.trim();
+        String eventIdentity = semesterId + "|" + courseId + "|" + week + "|"
+                + session.dayOfWeek + "|" + session.startSection + "|" + session.endSection
+                + "|" + (session.hasCustomTime() ? session.timeStart + "-" + session.timeEnd : "");
+        return "tangli-" + UUID.nameUUIDFromBytes(eventIdentity.getBytes(StandardCharsets.UTF_8));
     }
 
     private static String hm(int minutes) {

@@ -5,6 +5,8 @@
 
 ## 铁律
 
+0. **发布门槛**：新版先交可试装的验收包；用户试用并明确同意后，才能推送正式代码或公开发布。
+
 1. **先读 `docs/HANDOFF.md` 第 4 节「真机验证过的关键事实」**。那里记的是实测结论（比如 `gnmkdm` 参数必需、`getGridParam('data')` 返回 0 条），不要凭常识推翻。
 2. **不要改 DNS 相关三个文件**：`DnsFilterService.java`、`DnsPacket.java`、`DomainRules.java`。真机验证可用，手写封包逻辑改动风险远大于收益。
 3. **不要把课表解析改成 DOM 解析**。正方有 JSON 接口（`kbList`），比 DOM 稳定得多。
@@ -22,7 +24,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 ./gradlew testReleaseUnitTest --console=plain
 ```
 
-改完代码**必须跑测试**（当前 321 个，应全绿）。
+改完代码**必须跑测试**；测试数量和结果以最近一次 CI/Gradle 输出为准。
 
 ## 装到真机
 

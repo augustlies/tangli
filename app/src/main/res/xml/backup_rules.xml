@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Keep ordinary app data, including local timetable, grades, and preferences. -->
+    <exclude domain="root" path="app_webview/" />
+    <exclude domain="file" path="diag/" />
+</full-backup-content>

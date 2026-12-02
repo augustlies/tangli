@@ -25,11 +25,12 @@ public final class ExamCountdown {
         if (name == null) return false;
         String n = name.toLowerCase(Locale.ROOT).replace(" ", "").replace("　", "");
         if (n.equals("四级") || n.equals("六级") || n.equals("ncre") || n.matches(".*ncre(一级|二级|三级|四级)?考试.*") || n.matches(".*cet-?([46]|四六级).*" ) || n.contains("四六级") || n.contains("英语四级") || n.contains("英语六级")
-                || n.matches(".*英语.*[四六四五六七八九一二三]级.*") || n.matches(".*[四六四五六七八九一二三]级.*英语.*")
+                || n.matches(".*英语.*[四六]级.*") || n.matches(".*[四六]级.*英语.*")
                 || n.contains("计算机二级") || n.contains("全国计算机等级") || n.contains("考研")
                 || n.contains("研究生入学考试") || n.contains("国考") || n.contains("国家公务员考试")
                 || n.contains("普通话水平测试")) return true;
-        return n.contains("考试") && !n.equals("考试") || n.contains("测验") || n.contains("检测")
+        return n.contains("考试") && !n.equals("考试") || n.contains("测验")
+                || n.matches(".*(随堂|单元|阶段|期中|期末)检测.*")
                 || n.contains("期中") || n.contains("期末");
     }
     public static String nextCourseDate(Timetable timetable, Timetable.Course course, String semesterStart, int totalWeeks, String today) {

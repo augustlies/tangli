@@ -140,6 +140,9 @@ final class SettingsTab {
         View importBtn = settingsFragment.findViewById(R.id.btn_import_timetable);
         if (importBtn != null) importBtn.setOnClickListener(v -> TimetableFiles.pickImport(a));
 
+        View excelImportBtn = settingsFragment.findViewById(R.id.btn_import_excel_timetable);
+        if (excelImportBtn != null) excelImportBtn.setOnClickListener(v -> TimetableFiles.pickExcelImport(a));
+
         View clearDataBtn = settingsFragment.findViewById(R.id.btn_clear_local_data);
         if (clearDataBtn != null) {
             clearDataBtn.setOnClickListener(v -> new AlertDialog.Builder(a)
