@@ -14,6 +14,11 @@ public class CampusActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         G.init(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         render();
     }
 
@@ -23,8 +28,10 @@ public class CampusActivity extends AppCompatActivity {
         LinearLayout c1 = Ui.card(this, col);
         Ui.row(this, c1, "01", "校历", AcademicCalendar.statusLine(WeekMath.todayDateLabel()), "›",
                 v -> startActivity(new Intent(this, CalendarActivity.class)));
-        Ui.row(this, c1, "02", "校园地图", "南昌校区 · 卫星图 · 双指缩放", "›",
-                v -> startActivity(new Intent(this, MapActivity.class)));
+        if (Schools.canViewCampusMaps(this)) {
+            Ui.row(this, c1, "02", "校园地图", "广兰 / 抚州校区 · 离线查看 · 双指缩放", "›",
+                    v -> startActivity(new Intent(this, MapActivity.class)));
+        }
 
         Ui.label(this, col, "ONLINE · 在线");
         LinearLayout c2 = Ui.card(this, col);

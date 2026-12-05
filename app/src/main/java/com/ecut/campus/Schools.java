@@ -69,6 +69,12 @@ public final class Schools {
         return current(ctx).isEcut();
     }
 
+    /** 内置校园地图仅供已通过东华理工门户登录的用户离线查看。 */
+    public static boolean canViewCampusMaps(Context ctx) {
+        // 不使用 current() 的未知学校回退，避免把其他学校当成东华理工。
+        return SchoolProfile.ECUT_ID.equals(Prefs.schoolId(ctx)) && Prefs.hasPortalSession(ctx);
+    }
+
     /** 用户保存的自定义学校；没有时返回 null。 */
     public static SchoolProfile custom(Context ctx) {
         String json = Prefs.customSchoolJson(ctx);
